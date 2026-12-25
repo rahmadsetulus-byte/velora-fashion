@@ -20,26 +20,74 @@
  <label class="field full">URL foto produk<input id="image" type="url" placeholder="https://… (tautan gambar publik)"></label>
  <label class="field full">Link pembelian Shopee<input id="shopee" type="url" placeholder="https://shopee.co.id/…" required></label>
  <label class="field full">Deskripsi singkat<textarea id="desc" rows="2" placeholder="Warna, ukuran, bahan, dll."></textarea></label>
- </div><div class="actions"><button class="primary" type="submit">Simpan Produk</button><button class="smallbtn" type="button" id="cancelEdit">Batal</button><button class="smallbtn" type="button" id="export">Ekspor data</button><label class="smallbtn" for="importFile">Impor data</label><input id="importFile" type="file" accept="application/json" hidden></div></form><p class="notice"><b>Catatan:</b> data produk disimpan di browser/perangkat ini. Pengunjung website publik belum otomatis melihat perubahan dari panel ini. Untuk memperbarui katalog publik, ekspor data lalu perbarui file website, atau gunakan database online. Jangan masukkan informasi rahasia di halaman ini.</p></section>
+ </div><div class="actions"><button class="primary" type="submit">Simpan Produk</button><button class="smallbtn" type="button" id="cancelEdit">Batal</button><button class="smallbtn" type="button" id="logout" style="display:none">Keluar Admin</button></div></form><p class="notice" id="adminNotice"><b>Catatan:</b> katalog tersimpan di Firebase dan perubahan akan tampil untuk semua pengunjung. Login admin diperlukan untuk mengelola produk.</p></section>
  <div class="intro"><div><h2>Discover the Collection</h2><p>Curated pieces for every style.</p></div><small id="count" style="color:#82796d"></small></div>
  <section class="grid" id="products"></section>
  <div class="footer">VÉLORA · STYLE BEYOND LIMITS</div>
 </main><div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
-const starter=[
-{id:'s1',name:'Everyday Sneakers',code:'VL-001',price:159000,category:'Sepatu',image:'',shopee:'https://shopee.co.id/',desc:'Sneakers simpel untuk gaya sehari-hari.'},
-{id:'s2',name:'Classic Tote Bag',code:'VL-002',price:89000,category:'Tas',image:'',shopee:'https://shopee.co.id/',desc:'Tas kasual dengan desain minimal.'},
-{id:'s3',name:'Relaxed Shirt',code:'VL-003',price:119000,category:'Pria',image:'',shopee:'https://shopee.co.id/',desc:'Kemeja santai dengan tampilan clean.'},
-{id:'s4',name:'Minimal Top',code:'VL-004',price:99000,category:'Wanita',image:'',shopee:'https://shopee.co.id/',desc:'Atasan minimalis untuk berbagai suasana.'}
-];
-let items=JSON.parse(localStorage.getItem('veloraProducts')||'null')||starter;let active='Semua';const $=id=>document.getElementById(id);const money=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
-function save(){localStorage.setItem('veloraProducts',JSON.stringify(items));render()}
-function render(){let q=$('search').value.toLowerCase().trim();let shown=items.filter(p=>(active==='Semua'||p.category===active)&&[p.name,p.code,p.desc].join(' ').toLowerCase().includes(q));$('count').textContent=shown.length+' produk';$('products').innerHTML=shown.length?shown.map(p=>`<article class="product"><div class="photo">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.remove()">`:`<div class="placeholder"><b>VÉ</b><span>VÉLORA COLLECTION</span></div>`}</div><div class="pbody"><h3 class="pname">${esc(p.name)}</h3><div class="pmeta">${esc(p.code||'')} · ${esc(p.category||'')}</div><div class="price">${money(p.price)}</div><a class="buy" href="${esc(p.shopee)}" target="_blank" rel="noopener">BELI DI SHOPEE ↗</a><p class="pmeta" style="margin:9px 0 0">${esc(p.desc||'')}</p><div class="actions"><button class="smallbtn" onclick="editProduct('${p.id}')">Edit</button><button class="smallbtn" onclick="deleteProduct('${p.id}')">Hapus</button></div></div></article>`).join(''):'<div class="empty">Produk tidak ditemukan. Coba kata kunci lain.</div>'}
+const firebaseConfig = {
+  apiKey: "AIzaSyBnlTpyhTXuJgJ21JnZZNxu23XO8z098Ok",
+  authDomain: "velora-store-6e8a1.firebaseapp.com",
+  projectId: "velora-store-6e8a1",
+  storageBucket: "velora-store-6e8a1.firebasestorage.app",
+  messagingSenderId: "796914286023",
+  appId: "1:796914286023:web:6ae1b0de7309973e9cede2"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let items = [], active = 'Semua', isAdmin = false, unsubscribe = null;
+const ADMIN_UID = 'BYeIUASGKMUDe58Z2vC8YdmKDW63';
+const $ = id => document.getElementById(id);
+const money = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
-$('search').addEventListener('input',render);$('categories').addEventListener('click',e=>{let b=e.target.closest('button[data-cat]');if(!b)return;active=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render()});$('adminToggle').onclick=()=>$('admin').classList.toggle('open');
-$('productForm').onsubmit=e=>{e.preventDefault();let id=$('editId').value||'p'+Date.now();let p={id,name:$('name').value.trim(),code:$('code').value.trim(),price:Number($('price').value),category:$('category').value,image:$('image').value.trim(),shopee:$('shopee').value.trim(),desc:$('desc').value.trim()};let i=items.findIndex(x=>x.id===id);if(i>=0)items[i]=p;else items.unshift(p);save();e.target.reset();$('editId').value='';toast('Produk berhasil disimpan di perangkat ini')};
-window.editProduct=id=>{let p=items.find(x=>x.id===id);if(!p)return;$('editId').value=p.id;['name','code','price','category','image','shopee','desc'].forEach(k=>$(k).value=p[k]??'');$('admin').classList.add('open');window.scrollTo({top:0,behavior:'smooth'})};window.deleteProduct=id=>{if(confirm('Hapus produk ini?')){items=items.filter(p=>p.id!==id);save();toast('Produk dihapus')}};$('cancelEdit').onclick=()=>{$('productForm').reset();$('editId').value=''};
-$('export').onclick=()=>{let blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='velora-produk.json';a.click();URL.revokeObjectURL(a.href)};$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d))throw Error();items=d;save();toast('Data produk berhasil diimpor')}catch{alert('File JSON tidak valid')}e.target.value=''};
-render();
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2500)}
+function render(){
+ const q=$('search').value.toLowerCase().trim();
+ const shown=items.filter(p=>(active==='Semua'||p.category===active)&&[p.name,p.code,p.desc].join(' ').toLowerCase().includes(q));
+ $('count').textContent=shown.length+' produk';
+ $('products').innerHTML=shown.length?shown.map(p=>`<article class="product"><div class="photo">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" onerror="this.remove()">`:`<div class="placeholder"><b>VÉ</b><span>VÉLORA COLLECTION</span></div>`}</div><div class="pbody"><h3 class="pname">${esc(p.name)}</h3><div class="pmeta">${esc(p.code||'')} · ${esc(p.category||'')}</div><div class="price">${money(p.price)}</div><a class="buy" href="${esc(p.shopee)}" target="_blank" rel="noopener">BELI DI SHOPEE ↗</a><p class="pmeta" style="margin:9px 0 0">${esc(p.desc||'')}</p>${isAdmin?`<div class="actions"><button class="smallbtn" onclick="editProduct('${p.id}')">Edit</button><button class="smallbtn" onclick="deleteProduct('${p.id}')">Hapus</button></div>`:''}</div></article>`).join(''):'<div class="empty">Belum ada produk. Admin dapat login lalu menambahkan produk pertama.</div>';
+}
+function setAdmin(on){
+ isAdmin=on;
+ $('adminToggle').textContent=on?'Tutup Kelola':'Login Admin';
+ $('productForm').style.display=on?'block':'none';
+ $('logout').style.display=on?'inline-block':'none';
+ $('adminNotice').textContent=on?'Mode admin aktif. Produk yang disimpan akan langsung tersimpan di Firebase dan terlihat oleh semua pengunjung.':'Katalog tersimpan di Firebase dan perubahan akan tampil untuk semua pengunjung. Login admin diperlukan untuk mengelola produk.';
+ render();
+}
+$('productForm').style.display='none';
+$('search').addEventListener('input',render);
+$('categories').addEventListener('click',e=>{let b=e.target.closest('button[data-cat]');if(!b)return;active=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('adminToggle').onclick=async()=>{
+ if(auth.currentUser && auth.currentUser.uid===ADMIN_UID){$('admin').classList.toggle('open');return;}
+ const email=prompt('Masukkan email admin Firebase:'); if(!email)return;
+ const password=prompt('Masukkan password akun admin Firebase:'); if(!password)return;
+ try{const cred=await auth.signInWithEmailAndPassword(email.trim(),password);if(cred.user.uid!==ADMIN_UID){await auth.signOut();alert('Akun ini bukan admin VÉLORA.');return;}$('admin').classList.add('open');setAdmin(true);toast('Login admin berhasil');}
+ catch(e){alert('Login gagal: '+(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential'?'Email atau password salah.':e.message));}
+};
+auth.onAuthStateChanged(user=>{if(user && user.uid===ADMIN_UID){setAdmin(true);}else{setAdmin(false);}});
+function watchProducts(){
+ if(unsubscribe)unsubscribe();
+ unsubscribe=db.collection('products').onSnapshot(snap=>{
+   items=snap.docs.map(d=>({id:d.id,...d.data()}));render();
+ },err=>{console.error(err);$('products').innerHTML='<div class="empty">Katalog belum dapat dimuat. Periksa koneksi dan aturan Firestore.</div>';});
+}
+$('productForm').onsubmit=async e=>{
+ e.preventDefault(); if(!auth.currentUser||auth.currentUser.uid!==ADMIN_UID){alert('Silakan login sebagai admin.');return;}
+ const id=$('editId').value;
+ const p={name:$('name').value.trim(),code:$('code').value.trim(),price:Number($('price').value),category:$('category').value,image:$('image').value.trim(),shopee:$('shopee').value.trim(),desc:$('desc').value.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ try{if(id)await db.collection('products').doc(id).update(p);else{p.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('products').add(p);}
+ e.target.reset();$('editId').value='';toast('Produk berhasil disimpan dan dipublikasikan');}
+ catch(err){alert('Gagal menyimpan produk: '+err.message);}
+};
+window.editProduct=id=>{if(!isAdmin)return;let p=items.find(x=>x.id===id);if(!p)return;$('editId').value=p.id;['name','code','price','category','image','shopee','desc'].forEach(k=>$(k).value=p[k]??'');$('admin').classList.add('open');window.scrollTo({top:0,behavior:'smooth'});};
+window.deleteProduct=async id=>{if(!isAdmin||!confirm('Hapus produk ini dari katalog?'))return;try{await db.collection('products').doc(id).delete();toast('Produk berhasil dihapus');}catch(e){alert('Gagal menghapus: '+e.message);}};
+$('cancelEdit').onclick=()=>{$('productForm').reset();$('editId').value='';};
+$('logout').onclick=async()=>{await auth.signOut();$('admin').classList.remove('open');setAdmin(false);toast('Sudah keluar dari admin');};
+watchProducts();
 </script></body></html>
