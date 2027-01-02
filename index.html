@@ -48,6 +48,11 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
 <section class="products" id="produk">
 <h2>Produk Pilihan VÉLORA</h2>
 <p class="intro" id="catalogIntro">Pilih kategori untuk melihat koleksi yang kamu cari.</p>
+<div class="catalog-search" style="display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:0 15px;border:1px solid #d9cabb;border-radius:999px;background:#fffaf3;min-height:48px">
+ <span aria-hidden="true" style="font-size:19px;color:#805638">⌕</span>
+ <input id="productSearch" type="search" placeholder="Cari nama produk, kategori, atau kode…" aria-label="Cari produk" autocomplete="off" style="border:0;outline:0;background:transparent;width:100%;font:inherit;font-size:14px;color:#30251d;min-width:0">
+ <button id="clearProductSearch" type="button" aria-label="Hapus pencarian" style="display:none;border:0;background:transparent;color:#805638;font-size:20px;padding:4px 2px">×</button>
+</div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px" id="filterChips">
 <button class="filter active" data-filter="Semua">Semua</button>
 <button class="filter" data-filter="Couple">Couple</button>
@@ -66,12 +71,17 @@ footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-s
 <script>
 const firebaseConfig={apiKey:"AIzaSyBnlTpyhTXuJgJ21JnZZNxu23XO8z098Ok",authDomain:"velora-store-6e8a1.firebaseapp.com",projectId:"velora-store-6e8a1",storageBucket:"velora-store-6e8a1.firebasestorage.app",messagingSenderId:"796914286023",appId:"1:796914286023:web:6ae1b0de7309973e9cede2"};
 firebase.initializeApp(firebaseConfig);
-const db=firebase.firestore();let allProducts=[],selectedCategory='Semua';
+const db=firebase.firestore();let allProducts=[],selectedCategory='Semua',searchTerm='';
 const money=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function renderProducts(){const list=allProducts.filter(p=>selectedCategory==='Semua'||p.category===selectedCategory);const box=document.getElementById('liveProducts');if(!list.length){box.innerHTML='<div class="empty-products">Belum ada produk pada kategori ini. Produk baru akan muncul di sini setelah ditambahkan melalui admin.</div>';return;}box.innerHTML=list.map(p=>`<article class="live-card"><img src="${safe(p.image||'')}" alt="${safe(p.name)}" onerror="this.style.visibility='hidden'"><div class="live-info"><b>${safe(p.name)}</b><p>${safe(p.category||'')} · ${safe(p.code||'')}</p><div class="live-price">${money(p.price)}</div><p>${safe(p.desc||'')}</p>${p.shopee?`<a class="live-buy" href="${safe(p.shopee)}" target="_blank" rel="noopener">Beli di Shopee ↗</a>`:''}</div></article>`).join('');}
+function renderProducts(){const term=searchTerm.trim().toLocaleLowerCase('id-ID');const list=allProducts.filter(p=>(selectedCategory==='Semua'||p.category===selectedCategory)&&(!term||[p.name,p.category,p.code,p.desc].some(v=>String(v??'').toLocaleLowerCase('id-ID').includes(term))));const box=document.getElementById('liveProducts');if(!list.length){box.innerHTML='<div class="empty-products">'+(term?'Produk yang kamu cari belum ditemukan. Coba kata kunci lain.':'Belum ada produk pada kategori ini. Produk baru akan muncul di sini setelah ditambahkan melalui admin.')+'</div>';return;}box.innerHTML=list.map(p=>`<article class="live-card"><img src="${safe(p.image||'')}" alt="${safe(p.name)}" onerror="this.style.visibility='hidden'"><div class="live-info"><b>${safe(p.name)}</b><p>${safe(p.category||'')} · ${safe(p.code||'')}</p><div class="live-price">${money(p.price)}</div><p>${safe(p.desc||'')}</p>${p.shopee?`<a class="live-buy" href="${safe(p.shopee)}" target="_blank" rel="noopener">Beli di Shopee ↗</a>`:''}</div></article>`).join('');}
 function chooseCategory(cat){selectedCategory=cat;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===cat));renderProducts();}
 document.getElementById('filterChips').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b)chooseCategory(b.dataset.filter)});
+const productSearch=document.getElementById('productSearch');
+const clearProductSearch=document.getElementById('clearProductSearch');
+productSearch.addEventListener('input',()=>{searchTerm=productSearch.value;clearProductSearch.style.display=searchTerm?'block':'none';renderProducts();});
+clearProductSearch.addEventListener('click',()=>{productSearch.value='';searchTerm='';clearProductSearch.style.display='none';renderProducts();productSearch.focus();});
+
 document.querySelectorAll('.category[data-category]').forEach(a=>a.addEventListener('click',()=>chooseCategory(a.dataset.category)));
 db.collection('products').onSnapshot(s=>{allProducts=s.docs.map(d=>({id:d.id,...d.data()}));renderProducts()},e=>{document.getElementById('liveProducts').innerHTML='<div class="empty-products">Katalog belum dapat dimuat. Coba muat ulang halaman.</div>';});
 </script>
