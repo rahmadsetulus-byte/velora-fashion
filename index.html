@@ -1,53 +1,131 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VÉLORA — Find Your Own Style</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6f3ed">
+<title>VÉLORA | Find Your Own Style</title>
 <style>
-:root{--ink:#242321;--muted:#77736d;--paper:#f7f5f1;--line:#e8e4dd;--accent:#a66f58}
-*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:Inter,Arial,sans-serif}
-a{color:inherit;text-decoration:none}.wrap{max-width:1160px;margin:auto;padding:0 22px}
-header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-.logo{font-family:Georgia,serif;font-size:29px;letter-spacing:4px;font-weight:600}.tag{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:3px}
-.nav{display:flex;gap:26px;font-size:12px;color:#555}.actions{display:flex;gap:16px;font-size:20px}
-.hero{margin:24px auto 52px;min-height:430px;background:linear-gradient(90deg,rgba(24,23,22,.58),rgba(24,23,22,.03)),url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=85') center 42%/cover;display:flex;align-items:center;border-radius:3px;color:white}
-.hero-copy{padding:50px;max-width:500px}.eyebrow{font-size:10px;letter-spacing:3px;text-transform:uppercase}.hero h1{font:normal clamp(38px,6vw,66px)/1.05 Georgia,serif;margin:17px 0}.hero p{font-size:13px;line-height:1.8;max-width:340px;color:#f2efeb}.btn{display:inline-block;margin-top:20px;padding:13px 22px;background:#fff;color:#242321;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
-.section-head{display:flex;justify-content:space-between;align-items:end;margin:0 0 20px}.section-head h2{font:normal 30px Georgia,serif;margin:0}.section-head p{font-size:12px;color:var(--muted);margin:7px 0 0}
-.categories{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:58px}.cat{position:relative;height:205px;overflow:hidden;background:#eee}.cat img{width:100%;height:100%;object-fit:cover;transition:transform .4s}.cat:hover img{transform:scale(1.05)}.cat:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.55))}.cat span{position:absolute;z-index:1;bottom:16px;left:15px;color:white;font:20px Georgia,serif}
-.products{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:65px}.product-photo{height:310px;background:var(--paper);overflow:hidden}.product-photo img{width:100%;height:100%;object-fit:cover}.product h3{font-size:12px;font-weight:500;margin:12px 0 6px}.product p{font-size:12px;color:var(--muted);margin:0}.pill{font-size:9px;letter-spacing:1px;color:var(--accent);text-transform:uppercase}
-.banner{background:var(--paper);padding:40px;text-align:center;margin:0 0 55px}.banner h2{font:normal 30px Georgia,serif;margin:0 0 10px}.banner p{font-size:12px;color:var(--muted)}
-footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted);font-size:10px;letter-spacing:1px}.foot{display:flex;justify-content:space-between;gap:15px}
-@media(max-width:760px){.nav{display:none}.hero{min-height:380px}.hero-copy{padding:28px}.categories{grid-template-columns:repeat(2,1fr)}.cat{height:175px}.categories .cat:last-child{display:none}.products{grid-template-columns:repeat(2,1fr);gap:12px}.product-photo{height:240px}.section-head h2{font-size:25px}.foot{flex-direction:column}.actions{font-size:18px}}
+:root{--bg:#f6f3ed;--ink:#252522;--muted:#77756f;--line:#dedbd3;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+a{color:inherit;text-decoration:none}
+.page{max-width:1120px;margin:auto;padding:0 22px}
+.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{font-family:Georgia,serif;font-size:30px;letter-spacing:4px;font-weight:bold}
+.brand small{display:block;font:9px Arial,sans-serif;letter-spacing:2.4px;color:var(--muted);margin-top:4px}
+.nav{display:flex;gap:27px;font-size:12px;letter-spacing:1px;color:#555}
+.top-actions{display:flex;gap:18px;font-size:22px}
+.hero{height:390px;margin:25px 0 52px;border-radius:18px;overflow:hidden;position:relative;background:#b9afa3 url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=85') center 38%/cover}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,20,18,.55),rgba(20,20,18,.05))}
+.hero-content{position:absolute;left:7%;top:50%;transform:translateY(-50%);color:white;max-width:440px}
+.kicker{font-size:10px;letter-spacing:3px;text-transform:uppercase}
+.hero h1{font:normal clamp(40px,6vw,64px)/1.05 Georgia,serif;margin:16px 0}
+.hero p{font-size:14px;line-height:1.7;max-width:360px;color:#f5f2ee}
+.hero-button{display:inline-block;margin-top:15px;background:white;color:#252522;padding:15px 23px;border-radius:2px;font-size:10px;letter-spacing:1.5px;font-weight:bold}
+.section{margin:0 0 52px}
+.section-title{font:normal 34px Georgia,serif;margin:0 0 9px}
+.section-sub{font-size:13px;color:var(--muted);margin:0 0 25px}
+.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
+.category-card{min-width:0;text-align:center}
+.category-card .photo{width:100%;aspect-ratio:1.22/1;border-radius:23px;overflow:hidden;background:#e6e1d8}
+.category-card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
+.category-card:hover img{transform:scale(1.035)}
+.category-name{font-size:clamp(18px,3.6vw,25px);font-weight:700;margin:13px 0 0}
+.product-section{border-top:1px solid var(--line);padding-top:35px}
+.product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:23px 16px}
+.product-card{min-width:0}
+.product-photo{aspect-ratio:1/1.18;border-radius:20px;overflow:hidden;background:#e8e4dc}
+.product-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.product-type{font-size:10px;letter-spacing:1.5px;color:#9a735e;text-transform:uppercase;margin-top:12px}
+.product-name{font-size:14px;font-weight:600;margin:6px 0}
+.product-price{font-size:13px;color:var(--muted)}
+.note{margin:38px 0 50px;padding:34px 18px;text-align:center;background:#eeeae2;border-radius:18px}
+.note h2{font:normal 28px Georgia,serif;margin:0 0 10px}
+.note p{font-size:12px;color:var(--muted);margin:0}
+footer{border-top:1px solid var(--line);padding:24px 0 30px;color:var(--muted);font-size:10px;letter-spacing:1.2px}
+.footer-inner{display:flex;justify-content:space-between;gap:12px}
+@media(min-width:760px){
+ .category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 20px}
+ .category-card .photo{aspect-ratio:1.18/1}
+ .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .product-photo{aspect-ratio:3/4}
+}
+@media(max-width:600px){
+ .page{padding:0 18px}.topbar{height:68px}.brand{font-size:26px}.nav{display:none}
+ .hero{height:360px;margin:18px 0 42px;border-radius:14px}
+ .hero-content{left:7%;right:7%}.hero h1{font-size:46px}
+ .section-title{font-size:30px}.section-sub{margin-bottom:20px}
+ .category-grid{gap:20px 13px}.category-card .photo{border-radius:21px}
+ .category-name{margin-top:11px}
+ .product-section{padding-top:30px}.product-grid{gap:20px 13px}
+ .product-photo{border-radius:17px}
+ .footer-inner{flex-direction:column}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
- <div><div class="logo">VÉLORA</div><div class="tag">FIND YOUR OWN STYLE</div></div>
- <nav class="nav"><a href="#kategori">KATEGORI</a><a href="#produk">PRODUK TERBARU</a><a href="#tentang">TENTANG KAMI</a></nav>
- <div class="actions"><span aria-label="search">⌕</span><span aria-label="bag">♧</span></div>
+<div class="page">
+<header class="topbar">
+ <a class="brand" href="#">VÉLORA<small>FIND YOUR OWN STYLE</small></a>
+ <nav class="nav"><a href="#kategori">KATEGORI</a><a href="#produk">PRODUK</a><a href="#tentang">TENTANG</a></nav>
+ <div class="top-actions" aria-hidden="true"><span>⌕</span><span>♧</span></div>
 </header>
-<section class="hero"><div class="hero-copy"><div class="eyebrow">NEW SEASON · NEW LOOK</div><h1>Temukan<br>Gayamu.</h1><p>Pilihan fashion untuk menemani setiap cerita dan momen istimewa dalam hidupmu.</p><a class="btn" href="#kategori">JELAJAHI KOLEKSI</a></div></section>
-<section id="kategori">
- <div class="section-head"><div><h2>Kategori Pilihan</h2><p>Temukan gaya yang paling menggambarkan dirimu.</p></div></div>
- <div class="categories">
-  <a class="cat" href="#produk"><img src="https://asset-a.grid.id/crop/0x0%3A0x0/700x0/photo/2023/06/08/3jpg-20230608100910.jpg" alt="Couple"><span>Couple</span></a>
-  <a class="cat" href="#produk"><img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80" alt="Dress"><span>Dress</span></a>
-  <a class="cat" href="#produk"><img src="https://cdn.shopify.com/s/files/1/0019/2659/4627/products/3848dcef8adcd9da1a14b6cc2c1226fc_600x.jpg?v=1655884083" alt="Gamis"><span>Gamis</span></a>
-  <a class="cat" href="#produk"><img src="https://www.tristanstyle.com/cdn/shop/files/17-Tristan-Siteweb-categories-aout-18.jpg?v=1723763098&width=1200" alt="Blouse"><span>Blouse</span></a>
-  <a class="cat" href="#produk"><img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80" alt="Casual"><span>Casual</span></a>
+
+<section class="hero">
+ <div class="hero-content">
+  <div class="kicker">NEW SEASON · NEW LOOK</div>
+  <h1>Temukan<br>Gayamu.</h1>
+  <p>Pilihan fashion untuk menemani setiap cerita dan momen istimewa dalam hidupmu.</p>
+  <a class="hero-button" href="#kategori">JELAJAHI KOLEKSI</a>
  </div>
 </section>
-<section id="produk">
- <div class="section-head"><div><h2>Produk Terbaru</h2><p>Inspirasi outfit pilihan VÉLORA.</p></div><a class="pill" href="#kategori">LIHAT KATEGORI →</a></div>
- <div class="products">
-  <article class="product"><div class="product-photo"><img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=700&q=80" alt="Fashion look"></div><div class="pill">DAILY WEAR</div><h3>Daily Outfit Collection</h3><p>Harga dan detail segera hadir</p></article>
-  <article class="product"><div class="product-photo"><img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80" alt="Outer"></div><div class="pill">OUTER</div><h3>Minimal Outerwear</h3><p>Harga dan detail segera hadir</p></article>
-  <article class="product"><div class="product-photo"><img src="https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=700&q=80" alt="Fashion"></div><div class="pill">SMART CASUAL</div><h3>Modern Casual Look</h3><p>Harga dan detail segera hadir</p></article>
-  <article class="product"><div class="product-photo"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=80" alt="Style"></div><div class="pill">NEW ARRIVAL</div><h3>New Season Edit</h3><p>Harga dan detail segera hadir</p></article>
+
+<section class="section" id="kategori">
+ <h2 class="section-title">Kategori Pilihan</h2>
+ <p class="section-sub">Temukan gaya yang paling menggambarkan dirimu.</p>
+ <div class="category-grid">
+  <a class="category-card" href="#produk">
+   <div class="photo"><img loading="lazy" src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=850&q=85" alt="Pasangan dengan outfit senada"></div>
+   <div class="category-name">Couple</div>
+  </a>
+  <a class="category-card" href="#produk">
+   <div class="photo"><img loading="lazy" src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=850&q=85" alt="Dress wanita"></div>
+   <div class="category-name">Dress</div>
+  </a>
+  <a class="category-card" href="#produk">
+   <div class="photo"><img loading="lazy" src="https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&w=850&q=85" alt="Gamis muslimah"></div>
+   <div class="category-name">Gamis</div>
+  </a>
+  <a class="category-card" href="#produk">
+   <div class="photo"><img loading="lazy" src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=850&q=85" alt="Outfit casual"></div>
+   <div class="category-name">Casual</div>
+  </a>
+  <a class="category-card" href="#produk">
+   <div class="photo"><img loading="lazy" src="https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=850&q=85" alt="Blouse wanita"></div>
+   <div class="category-name">Blouse</div>
+  </a>
+  <a class="category-card" href="#produk">
+   <div class="photo"><img loading="lazy" src="https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=850&q=85" alt="Kemeja pria"></div>
+   <div class="category-name">Kemeja</div>
+  </a>
  </div>
 </section>
-<section class="banner" id="tentang"><h2>Simple pieces. Beautiful moments.</h2><p>VÉLORA — gaya sederhana yang terasa istimewa.</p></section>
-<footer><div class="foot"><span>© 2027 VÉLORA. ALL RIGHTS RESERVED.</span><span>FASHION · STYLE · EVERYDAY</span></div></footer>
+
+<section class="section product-section" id="produk">
+ <h2 class="section-title">Produk Terbaru</h2>
+ <p class="section-sub">Pilihan outfit terbaru dari VÉLORA.</p>
+ <div class="product-grid">
+  <article class="product-card"><div class="product-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=700&q=85" alt="Fashion wanita"></div><div class="product-type">New arrival</div><div class="product-name">Daily Style Collection</div><div class="product-price">Segera hadir</div></article>
+  <article class="product-card"><div class="product-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=85" alt="Outer fashion"></div><div class="product-type">Outer</div><div class="product-name">Minimal Outerwear</div><div class="product-price">Segera hadir</div></article>
+  <article class="product-card"><div class="product-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=700&q=85" alt="Casual fashion"></div><div class="product-type">Casual</div><div class="product-name">Everyday Outfit</div><div class="product-price">Segera hadir</div></article>
+  <article class="product-card"><div class="product-photo"><img loading="lazy" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=85" alt="Fashion collection"></div><div class="product-type">Collection</div><div class="product-name">New Season Edit</div><div class="product-price">Segera hadir</div></article>
+ </div>
+</section>
+
+<section class="note" id="tentang"><h2>Simple pieces. Beautiful moments.</h2><p>VÉLORA — gaya sederhana yang terasa istimewa.</p></section>
+<footer><div class="footer-inner"><span>© 2027 VÉLORA. ALL RIGHTS RESERVED.</span><span>FASHION · STYLE · EVERYDAY</span></div></footer>
 </div>
-</body></html>
+</body>
+</html>
